@@ -9,7 +9,7 @@ This reference lists the public Server and Agent commands. See the [MCP tool ref
 
 Enter **sudo drlink** for the role-aware REPL. Inside it, omit the sudo drlink prefix. From a Linux shell, prefix each command with **sudo drlink**. Angle-bracket values are placeholders; replace them before running. Bare named **set** opens Guided Create/Edit; complete forms apply directly after any required impact confirmation.
 
-The Server owns Managed Hosts/enrollment, Objects/Groups, AI MCP Setup/Identity, policies, audit/backup/restore and Server ConfigurationBundle. The Agent owns its Remote Services, lifecycle, diagnostics and Agent ConfigurationBundle. Wrong-role operations should identify the correct context. See [ConfigurationBundle](/drlink/configuration-bundle).
+The Server owns Managed Hosts/enrollment, Objects/Groups, MCP Server Settings / AI Identity, policies, audit/backup/restore and Server ConfigurationBundle. The Agent owns its Remote Services, lifecycle, diagnostics and Agent ConfigurationBundle. Wrong-role operations should identify the correct context. See [ConfigurationBundle](/drlink/configuration-bundle).
 
 ## Command model
 
@@ -47,10 +47,15 @@ Tab completion
 
 ## Server: inspect
 
+`show managed-host-groups` lists groups and member counts. `show managed-host-group <GROUP>` lists the group metadata and its actual members, including full HOST ID, NAME, and HOSTNAME; an empty group is explicitly identified. Tab completes current group names even when the group has no members. Managed Host selection displays one row per host, with the full Host ID.
+
+`show managed-services` lists all Server-managed Remote Service mappings, sorted by public port, with Managed Host, service name, target address/port and status. Disabled and pending mappings are included; released mappings are excluded. This is a read-only Server command.
+
 ~~~text
 show status
 
 show managed-hosts
+show managed-services
 show managed-host <HOST>
 show managed-host <HOST> agent
 show managed-host <HOST> addresses
@@ -109,8 +114,6 @@ set enrollment bulk
 
 set server public-hostname <FQDN>
 set server bootstrap-hostname <FQDN>
-set server installer-url <URL>
-set server windows-installer-url <URL>
 
 set managed-host-group <GROUP>
 set managed-host <HOST> group <GROUP>
@@ -129,7 +132,7 @@ set internet-access <RULE>
 set internet-access enabled
 set internet-access disabled
 
-set ai-mcp
+set mcp-server
 set ai-identity <IDENTITY>
 
 set permission-object <PERMISSION>
@@ -139,11 +142,11 @@ set ai-access <RULE>
 set ai-access enabled
 set ai-access disabled
 
-set server mcp hostname <FQDN>
-set server mcp mode <auto-acme|user-certificate>
-set server mcp contact-email <EMAIL>
-set server mcp acme-environment <production|staging>
-set server mcp acme-directory <URL>
+set mcp-server hostname <FQDN>
+set mcp-server mode <auto-acme|user-certificate>
+set mcp-server contact-email <EMAIL>
+set mcp-server acme-environment <production|staging>
+set mcp-server acme-directory <URL>
 ~~~
 
 ~~~text
@@ -179,6 +182,7 @@ set internet-access github-https mode whitelist source ubuntu-prod destination g
 ~~~text
 set ai-access claude-prod source claude destination production-servers permission read-only paths '/var/log/myapp/**' enabled
 set ai-access allow-read source automation-ai destination ubuntu-prod permission read-only paths '/var/lib/vendor/**,/opt/app/**' enabled
+set ai-access allow-dev source chatgpt destination server:self permission operations paths '/**' accounts aella,root default-account aella enabled
 ~~~
 
 ~~~text
@@ -192,6 +196,8 @@ set ai-access disabled
 
 File permissions require absolute path scopes, e.g. `/**`, `/home/**`, `/home/**,/opt/**`. Omitted paths on edit preserve scopes. Command execution runs with OS account authority, not a path sandbox. OAuth authentication, including the first connection, grants no access by itself. Without an explicitly reviewed matching Rule, access is DENY. Inspect all existing rules.
 
+This Server rules bind allowed accounts and one default. The example assumes the operations Permission Object already exists and both accounts and their paths were explicitly approved in the local executor; root is optional and never implicit. Managed Host rules must not specify accounts. Use the named Rule wizard to review eligibility.
+
 ## Server: remove resources
 
 For enrollment record removal/revocation, see the [Managed Host enrollment guide](/guides/enrollment) for the ID and single-confirmation procedure.
@@ -204,8 +210,6 @@ unset enrollment <ENROLLMENT>
 
 unset server public-hostname
 unset server bootstrap-hostname
-unset server installer-url
-unset server windows-installer-url
 
 unset network-object <OBJECT>
 unset network-group <GROUP>
@@ -227,11 +231,11 @@ unset permission-group <GROUP>
 unset ai-access <RULE>
 unset ai-access policy
 
-unset server mcp
-unset server mcp purge
+unset mcp-server
+unset mcp-server purge
 ~~~
 
-Inspect references before deletion. Group membership removal is metadata; bare unset managed-host retires trust and endpoint reservations. Resource deletion and policy reset may require y/N confirmation. unset server mcp removes the public route but retains certificate material; purge additionally removes retained secrets after interactive confirmation.
+Inspect references before deletion. Group membership removal is metadata; bare unset managed-host retires trust and endpoint reservations. Resource deletion and policy reset may require y/N confirmation. unset mcp-server removes the public route but retains certificate material; purge additionally removes retained secrets after interactive confirmation.
 
 ## Policy tests
 
