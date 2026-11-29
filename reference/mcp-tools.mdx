@@ -23,9 +23,9 @@ The table lists DataRelay Link MCP tool names, required arguments and permission
 | **server_read_file** | path | file-read | Read Server-local file |
 | **server_write_file** | path, content | file-write | Write Server-local file |
 | **server_delete_file** | path | file-write | Delete Server-local file |
-| **server_run** | cwd, argv | command-exec | Run general argv in full-control mode |
-| **server_exec** | cwd, command | command-exec | Execute a shell command |
-| **server_git** | cwd, argv | command-exec | Run Git including local commit/push |
+| **server_run** | argv | command-exec | Run general argv in full-control mode |
+| **server_exec** | command | command-exec | Execute a shell command |
+| **server_git** | argv | command-exec | Run Git including local commit/push |
 | **server_job_poll** | job_id | command-exec | Read job state and output |
 | **server_job_input** | job_id | command-exec | Send stdin/EOF |
 | **server_job_stop** | job_id | command-exec | Stop the caller-owned job |
@@ -36,17 +36,20 @@ Use the exact name or full `client_id` returned by **list_hosts** as the Managed
 
 Server-local shell, Git, service and package commands use the configured OS account and AI Access. **cwd is an initial-directory check, not a filesystem sandbox for a general shell.**
 
-Server installation and product updates prepare a dedicated non-admin execution account and workspace when no explicit profile exists, without enabling remote execution. Use `set mcp-server` → Server execution to approve the OS execution account and roots once. UID 0 requires separate explicit local approval. No additional AI Access Rule is created. Existing profiles are preserved. `system diagnostics mcp` distinguishes disabled or incomplete execution setup from a configured profile; live calls still require the existing AI Access Rule.
+Installation/update can prepare a non-admin workspace when no explicit profile exists; it does not activate remote authority. Review eligible existing accounts and per-account roots in `set mcp-server`, then bind allowed accounts and one default in each This Server Rule. Root requires explicit local and Rule approval. Migration preserves previously approved authority only; unknown external overrides are preserved and require local review. `system diagnostics mcp` reports local readiness, not successful remote calls.
 
 ## Arguments and results
 
 | Tools | Optional arguments / behavior |
 | --- | --- |
-| server_exec / server_run / server_git | timeout_seconds: 1–86400, default 3600; wait_ms: 0–5000, default 1000 |
+| server_exec / server_run / server_git | optional run_as, cwd; timeout_seconds: 1–86400, default 3600; wait_ms: 0–5000, default 1000 |
+| server_read_file / server_write_file / server_delete_file | optional run_as; absolute path required |
 | server_job_poll | stdout_cursor / stderr_cursor: byte offsets, default 0; wait_ms: 0–5000 |
 | server_job_input | data: UTF-8 string, default empty; eof: boolean, default false |
 
-argv is a string array; server_git begins with git. Paths/cwd are absolute. Inspect **job_id, state, exit_status, stdout, stderr, execution_user**. Running is not successful completion. Resume each stream using **next_cursor**, or use **data_b64** for exact bytes. Retention is at most 1 MiB per stream, 64 KiB per page; inspect cursor eviction. stdin accepts at most 64 KiB; inspect **accepted_bytes** before retrying unsent bytes. Completed jobs remain up to ten minutes or bounded-history reclamation, not a durable restart-safe queue.
+get_server execution_context exposes only the current identity's complete command grants, eligible accounts and defaults, not proof of live OS access. Omit run_as to use the unique effective Rule default; omit cwd to use the account's approved default directory. Ambiguous or unauthorized choices fail closed; never retry automatically as root. Generic tool run_as/cwd selection applies to server:self only. Job follow-ups are bound to the original identity/account, and revocation terminates tracked process groups.
+
+argv is a string array; server_git begins with git. Explicit paths/cwd are absolute. Inspect **job_id, state, exit_status, stdout, stderr, execution_user**. Running is not successful completion. Resume each stream using **next_cursor**, or use **data_b64** for exact bytes. Retention is at most 1 MiB per stream, 64 KiB per page; inspect cursor eviction. stdin accepts at most 64 KiB; inspect **accepted_bytes** before retrying unsent bytes. Completed jobs remain up to ten minutes or bounded-history reclamation, not a durable restart-safe queue.
 
 Poll/input/stop recheck current command-exec, identity and job ownership. Another identity cannot control a job simply by knowing its ID. Direct file operations require their own permission, rule-bound paths and OS access.
 

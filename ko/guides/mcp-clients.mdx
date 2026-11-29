@@ -31,12 +31,12 @@ sudo drlink show ai-access
 
 인증서 설정을 이미 마쳤다면 재발급하지 않습니다. 처음 설정할 때만 Server REPL에서 실제 DNS/이메일로 아래를 실행하세요. AUTO_ACME HTTP-01은 발급 시 공개 TCP/80 접근이 필요합니다. 사용자 인증서는 user-certificate 모드와 certificate import를 사용합니다.
 
-`set mcp-server` → Public endpoint and TLS에서 공개 엔드포인트와 TLS를 구성합니다. Diagnostics는 상태 확인용입니다. Server 자체 제어가 필요하면 Server execution에서 Run as User 및 승인된 로컬 경로를 검토하고 승인합니다. 설치 시 준비된 기본값은 `drlink-mcp`와 `/var/lib/drlink-mcp`이며, 준비만으로 원격 실행은 활성화되지 않습니다.
+`set mcp-server` → Configure endpoint, TLS and Server execution에서 연결을 구성하고, 기존 유효한 인증서는 재사용합니다. Server 자체 제어가 필요할 때만 허용할 기존 OS 계정과 계정별 경로를 검토합니다. 전용 drlink-mcp 계정은 선택 사항이며 자동으로 원격 실행 권한을 부여하지 않습니다. root는 명시적 로컬 승인 및 해당 AI Access Rule의 계정 승인이 모두 필요합니다. Diagnostics는 읽기 전용입니다. 아래 CLI는 최초 TLS 설정의 예입니다. AUTO_ACME HTTP-01 발급에는 공개 TCP/80이 필요하며, 가져온 인증서는 user-certificate와 certificate import를 사용합니다.
 
 ~~~text
-set server mcp hostname mcp.example.net
-set server mcp mode auto-acme
-set server mcp contact-email admin@example.net
+set mcp-server hostname mcp.example.net
+set mcp-server mode auto-acme
+set mcp-server contact-email admin@example.net
 system certificate preflight
 system certificate issue
 system certificate status

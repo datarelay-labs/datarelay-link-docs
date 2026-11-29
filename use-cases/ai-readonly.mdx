@@ -100,9 +100,9 @@ Expected: **ALLOW** for **observer** and **DENY** for **exec-check**, provided n
 On an existing single443 Server, ensure a controlled DNS hostname, public HTTPS reachability and appropriate certificate authority validation. **Server REPL**, using your real hostname and contact email:
 
 ~~~text
-set server mcp hostname mcp.example.net
-set server mcp mode auto-acme
-set server mcp contact-email admin@example.net
+set mcp-server hostname mcp.example.net
+set mcp-server mode auto-acme
+set mcp-server contact-email admin@example.net
 system certificate preflight
 ~~~
 

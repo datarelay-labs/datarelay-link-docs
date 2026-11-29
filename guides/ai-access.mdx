@@ -63,10 +63,10 @@ test ai-access source operator-ai destination branch-a permission file-read path
 
 The first two tests should be **ALLOW** when the correct objects, identity and Rule are active. The test checks authorization, not whether the file exists or the OS allows it. Test an unrelated Managed Host as **DENY** unless another grant already covers it. Inspect **show ai-access-log identity operator-ai** after a real tool call.
 
-3. **Server itself is a different target.** Only when Server-local administrative control is explicitly required, add a separate **server:self** rule. This exposes general shell/Git/job capabilities through the Server's configured OS execution user; **cwd and path patterns do not sandbox command-exec**. Do not grant this to an audit/read-only identity.
+3. **Server itself is a different target.** Only if explicitly required, use the wizard below to review Source=operator-ai, Destination=This Server, Permission=Full management, applicable file paths, allowed OS accounts and one default. If the local executor is not configured, the wizard offers the reviewed local setup. Root is never implicit: both local and Rule approval are required. The cwd and file scopes do not sandbox general shell commands.
 
 ~~~text
-set ai-access operator-full-server source operator-ai destination server:self permission mcp-full-host paths '/**' enabled
+set ai-access operator-full-server
 test ai-access source operator-ai destination server:self permission command-exec
 test ai-access source operator-ai destination server:self permission file-read path /tmp/drlink-mcp-check.txt
 show ai-access
@@ -89,7 +89,7 @@ The guided Destination picker shows enrolled Managed Hosts (including offline ho
 | Managed Host Group | Current and future trusted group members | `managed-host-group:<name>` |
 | All trusted Managed Hosts | Current and future trusted Agents, excludes Server | `managed-hosts:trusted` |
 
-Server-local operations require their own AI Access grant and run with the product execution account. Administrative authority is not granted by OAuth alone. See the [Server control lab](/use-cases/ai-server-control).
+Server-local operations require a complete matching Rule and a locally eligible OS account. Managed Host rules do not accept account bindings. See the [Server control lab](/use-cases/ai-server-control).
 
 ## AI connection and OAuth lifecycle
 

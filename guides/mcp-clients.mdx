@@ -29,12 +29,12 @@ sudo drlink show ai-identities
 sudo drlink show ai-access
 ~~~
 
-Use `set mcp-server` → Public endpoint and TLS to configure connectivity; Diagnostics is read-only. For control of This Server, select Server execution, review Run as User and existing local roots, and approve. Installation prepares `drlink-mcp` and `/var/lib/drlink-mcp` but does not enable remote execution. Keep an already working certificate. For first setup only, use your DNS name/email in Server REPL. AUTO_ACME HTTP-01 needs public TCP/80 during issuance; imported certificates use user-certificate and certificate import.
+Use `set mcp-server` → Configure endpoint, TLS and Server execution. Reuse an active valid certificate. If Server-self control is needed, review eligible existing OS accounts and their local roots; the dedicated drlink-mcp account is optional and grants no remote authority by itself. Root requires explicit local approval AND an account-bound AI Access Rule. Diagnostics is read-only. The commands below are first-time TLS examples; AUTO_ACME HTTP-01 issuance requires public TCP/80, and imported certificates use user-certificate and certificate import.
 
 ~~~text
-set server mcp hostname mcp.example.net
-set server mcp mode auto-acme
-set server mcp contact-email admin@example.net
+set mcp-server hostname mcp.example.net
+set mcp-server mode auto-acme
+set mcp-server contact-email admin@example.net
 system certificate preflight
 system certificate issue
 system certificate status

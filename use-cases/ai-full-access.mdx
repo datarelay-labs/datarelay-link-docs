@@ -93,16 +93,16 @@ test ai-access source operator-ai destination branch-a permission command-exec
 test ai-access source operator-ai destination branch-a permission file-read path /etc/hostname
 ~~~
 
-Use the deliberately broad `/*` path scope **only** for an approved full-access identity. File operations still require a matching real path and OS access. `command-exec` can launch arbitrary commands with that execution account's authority: a path scope does **not** sandbox shell commands.
+Use the deliberately broad `/**` path scope **only** for an approved full-access identity. File operations still require a matching real path and OS access. `command-exec` can launch arbitrary commands with that execution account's authority: a path scope does **not** sandbox shell commands.
 
 To authorize more Managed Hosts, add **explicit rules for each approved host** (or a carefully reviewed supported destination group); do not assume one host rule extends to all future enrollments.
 
 ## Step 5 — optional, separate full control of the Server
 
-This step is **not** needed to control a Managed Host. To enable Server-local file operations, shell, Git and asynchronous jobs, add an explicit **server:self** rule for the same identity:
+This step is not needed for Managed Host control. In the wizard below review operator-ai, This Server, Full management, required file paths, allowed OS accounts and a default. Prefer the actual project owner for development; include locally approved root only for explicitly authorized administration. The wizard can offer local executor setup if missing.
 
 ~~~text
-set ai-access operator-full-server source operator-ai destination server:self permission operator-full paths '/**' enabled
+set ai-access operator-full-server
 show ai-access operator-full-server
 test ai-access source operator-ai destination server:self permission command-exec
 test ai-access source operator-ai destination server:self permission file-read path /etc/hostname

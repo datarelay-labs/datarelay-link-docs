@@ -99,10 +99,10 @@ test ai-access source operator-ai destination branch-a permission file-read path
 
 ## 5단계 — 선택적으로 Server 자체 전체 권한 부여
 
-이 설정은 Managed Host만 제어할 때 **필요하지 않습니다**. Server 자체의 파일·명령·Git·Job 제어가 필요한 경우에만 **별도 Rule**을 추가합니다.
+Managed Host만 제어할 때는 필요하지 않습니다. 아래 Wizard에서 operator-ai, This Server, Full management, 필요한 경로, 허용 OS 계정 및 기본 계정을 검토합니다. 기존 프로젝트 소유자 계정을 기본으로 선택하고, 전체 관리자 제어가 필요한 경우에만 로컬 승인된 root를 명시적으로 포함합니다. 로컬 프로필이 없으면 같은 Wizard에서 설정을 검토할 수 있습니다.
 
 ~~~text
-set ai-access operator-full-server source operator-ai destination server:self permission operator-full paths '/**' enabled
+set ai-access operator-full-server
 show ai-access operator-full-server
 test ai-access source operator-ai destination server:self permission command-exec
 test ai-access source operator-ai destination server:self permission file-read path /etc/hostname

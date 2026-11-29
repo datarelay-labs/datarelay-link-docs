@@ -46,7 +46,7 @@ Do not change files or settings. Show only the Server name and availability.
 
 File, Git and process operations use the OS account configured for the product. This tutorial uses /var/lib/drlink-mcp/tutorial; substitute your approved workspace if different. command-exec grants that account's command authority; an initial working directory is not a filesystem sandbox.
 
-Before continuing, on the Server run `sudo drlink set mcp-server` → Server execution, select the prepared Run as User (`drlink-mcp`) and existing root (`/var/lib/drlink-mcp`), and explicitly approve. Do not create another rule or change the local account solely to resolve an AI Access denial.
+On the Server, open `sudo drlink set mcp-server` → Configure endpoint, TLS and Server execution and review the approved local account and roots. This lab uses the non-admin drlink-mcp account and /var/lib/drlink-mcp. Bind that account explicitly as the Rule's allowed and default account; do not widen the local ceiling to resolve a denied request.
 
 ## Step 2 — verify the dedicated identity and rule
 
@@ -54,7 +54,7 @@ Assume **mcp-lab** is already OAuth-connected; substitute your actual dedicated 
 
 ~~~text
 set permission-object mcp-lab-ops permissions host-info,process-read,file-read,file-write,command-exec
-set ai-access mcp-lab-server source mcp-lab destination server:self permission mcp-lab-ops paths '/var/lib/drlink-mcp/tutorial/**',/var/lib/drlink-mcp enabled
+set ai-access mcp-lab-server source mcp-lab destination server:self permission mcp-lab-ops paths '/var/lib/drlink-mcp/tutorial/**',/var/lib/drlink-mcp accounts drlink-mcp default-account drlink-mcp enabled
 set ai-access enabled
 test ai-access source mcp-lab destination server:self permission command-exec path /var/lib/drlink-mcp
 test ai-access source mcp-lab destination server:self permission file-read path /var/lib/drlink-mcp/tutorial/note.txt
@@ -62,7 +62,7 @@ test ai-access source mcp-lab destination server:self permission file-read path 
 show ai-access
 ~~~
 
-Expect first two policy tests ALLOW, final DENY unless another Rule broadens access. File existence is separate. Upload/download need separately reviewed file-upload/file-download grants.
+Expect the first two policy tests to allow the approved account and paths, and the last to deny unless another Rule grants it. Policy and live OS execution are separate. Inspect get_server execution_context for authorized accounts/default and verify a real call. Upload/download require separately reviewed capabilities.
 
 ## Step 3 — file round trip
 

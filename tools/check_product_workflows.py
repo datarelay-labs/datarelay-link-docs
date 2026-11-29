@@ -33,6 +33,11 @@ def check(root, product_root=None):
         if re.search(r"\bai-mcp\b|AI MCP Setup|Connect or manage AI service|MCP Bridge settings / diagnostics", text):
             errors.append(f"{page.relative_to(root)}: retired MCP setup workflow")
         for no, line in enumerate(text.splitlines(), 1):
+            if re.match(r"^\s*(?:sudo drlink )?(?:set|unset) server (?:mcp\b|(?:windows-)?installer-url\b)", line):
+                errors.append(f"{page.relative_to(root)}:{no}: retired Server command")
+            if re.match(r"^\s*set ai-access .+ destination server:self .+ permission ", line):
+                if not (" accounts " in line and " default-account " in line):
+                    errors.append(f"{page.relative_to(root)}:{no}: Server management example must bind approved accounts/default")
             if retired_entry.search(line):
                 errors.append(f"{page.relative_to(root)}:{no}: retired Zero-Touch entry guidance")
         if "doctor" in text.split("---", 2)[1].lower():
