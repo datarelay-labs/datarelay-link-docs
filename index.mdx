@@ -3,24 +3,101 @@ title: "DataRelay Link"
 description: "Lightweight secure connectivity for isolated and restricted networks with controlled remote access and outbound egress."
 ---
 
-<div className="dr-hero-kicker">DATARELAY · SECURE CONNECTIVITY</div>
-
-# DataRelay Link
-
-**Relay only the connections that are actually needed. Do not join entire networks.**
-
-DataRelay Link is a lightweight, CLI-first secure-connectivity gateway for isolated and restricted networks.
-
-<div className="dr-hero-actions">
-  <a className="dr-button dr-button-primary" href="/getting-started/quickstart">Quick Start</a>
-  <a className="dr-button dr-button-secondary" href="/getting-started/concepts">Explore concepts</a>
+<div className="dr-showcase">
+  <div className="dr-hero-kicker">DATARELAY LINK / SECURE CONNECTIVITY</div>
+  <div className="dr-intro">Reach the service. Not the entire network.</div>
+  <p className="dr-lede">Publish only the services you need, control outbound web access, and give authenticated AI clients explicitly granted host capabilities. Run the gateway in your own environment.</p>
+  <div className="dr-actions"><a className="dr-action dr-action-primary" href="/getting-started/quickstart">Get started</a><a className="dr-action" href="/guides/mcp-clients">Connect an AI client</a></div>
+  <div className="dr-visual"><img src="/images/showcase/workflow-en.svg" alt="Illustrated product access paths" width="1000" height="404" /></div>
+  <p className="dr-caption">Concept illustration, not a live screenshot or execution result. Motion stops after a few seconds.</p>
 </div>
+
+## See what Link makes possible
+
+Select a tab to see an example request, access path and expected outcome.
+
+<div className="dr-showcase">
+<Tabs>
+<Tab title="Remote access">
+  <div className="dr-session">
+    <div className="dr-session-label">Illustrative session · not a live execution</div>
+    <div className="dr-request"><p>Connect to the SSH service on a branch server behind NAT.</p></div>
+    <div className="dr-preview">
+      <div className="dr-preview-bar"><span className="dr-window-dots">● ● ●</span><span>Connection path</span><span className="dr-preview-tag">DEMO</span></div>
+      <div className="dr-preview-body">
+        <div className="dr-preview-main"><div className="dr-preview-line">Operator → Link Server → Agent</div><div className="dr-preview-line dr-preview-secondary">SSH / configured listener</div></div>
+        <div className="dr-preview-meta"><span>Remote service</span><strong>Policy check</strong><span>WHITELIST: match / no match</span></div>
+      </div>
+    </div>
+    <div className="dr-stage-grid">
+      <div className="dr-stage"><strong>01</strong><span>Enroll the managed host</span></div>
+      <div className="dr-stage"><strong>02</strong><span>Publish a Remote Service</span></div>
+      <div className="dr-stage"><strong>03</strong><span>Configure and test WHITELIST</span></div>
+    </div>
+    <div className="dr-result"><p>Expected: the intended connection is allowed and a nonmatching source is denied. Remote Access is not deny-by-default.</p></div>
+  </div>
+
+  [Explore this workflow](/use-cases/remote-ssh)
+</Tab>
+<Tab title="Internet access">
+  <div className="dr-session">
+    <div className="dr-session-label">Illustrative session · not a live execution</div>
+    <div className="dr-request"><p>Let a restricted Ubuntu host reach only approved update destinations.</p></div>
+    <div className="dr-preview">
+      <div className="dr-preview-bar"><span className="dr-window-dots">● ● ●</span><span>Proxy traffic</span><span className="dr-preview-tag">DEMO</span></div>
+      <div className="dr-preview-body">
+        <div className="dr-preview-main"><div className="dr-preview-line">Restricted host → HTTP(S) proxy</div><div className="dr-preview-line dr-preview-secondary">Approved update FQDN / port</div></div>
+        <div className="dr-preview-meta"><span>Destination</span><strong>Policy check</strong><span>Whitelist only · fail closed</span></div>
+      </div>
+    </div>
+    <div className="dr-stage-grid">
+      <div className="dr-stage"><strong>01</strong><span>Configure HTTP(S) proxy</span></div>
+      <div className="dr-stage"><strong>02</strong><span>Allow required destinations</span></div>
+      <div className="dr-stage"><strong>03</strong><span>Test allowed and denied traffic</span></div>
+    </div>
+    <div className="dr-result"><p>Expected: approved requests succeed; unapproved requests are denied.</p></div>
+  </div>
+
+  [Explore this workflow](/use-cases/ubuntu-updates)
+</Tab>
+<Tab title="AI server operations">
+  <div className="dr-session">
+    <div className="dr-session-label">Illustrative session · not a live execution</div>
+    <div className="dr-request"><p>Inspect the server load, processes and application log.</p></div>
+    <div className="dr-preview">
+      <div className="dr-preview-bar"><span className="dr-window-dots">● ● ●</span><span>MCP session</span><span className="dr-preview-tag">DEMO</span></div>
+      <div className="dr-preview-body">
+        <div className="dr-preview-main"><div className="dr-preview-line">Authenticated AI identity</div><div className="dr-preview-line dr-preview-secondary">host-info · process-read · file-read</div></div>
+        <div className="dr-preview-meta"><span>Read-only scope</span><strong>Target</strong><span>Named Managed Host + OS account</span></div>
+      </div>
+    </div>
+    <div className="dr-stage-grid">
+      <div className="dr-stage"><strong>01</strong><span>Authenticate AI identity</span></div>
+      <div className="dr-stage"><strong>02</strong><span>Check target and permissions</span></div>
+      <div className="dr-stage"><strong>03</strong><span>Read host and log data</span></div>
+    </div>
+    <div className="dr-result"><p>Expected: the AI explains observed status. Command execution and file changes need appropriate grants and OS permissions.</p></div>
+  </div>
+
+  [Explore this workflow](/use-cases/ai-readonly)
+</Tab>
+</Tabs>
+</div>
+
+## How it works
+
+<Steps>
+<Step title="Deploy">Install the Server and enroll the host for Remote/AI access as applicable.</Step>
+<Step title="Configure">Create services and access policies appropriate to the access plane.</Step>
+<Step title="Verify">Check permitted and denied traffic, then use the relevant client.</Step>
+</Steps>
 
 <div className="dr-family-strip" aria-label="DataRelay product family">
   <a href="https://datarelay.run/">DataRelay</a>
   <span className="dr-family-current">Link</span>
   <a href="https://control.datarelay.run/">Control</a>
   <a href="https://grant.datarelay.run/">Grant</a>
+  <a href="https://reach.datarelay.run/">Reach</a>
   <a href="https://engineering.datarelay.run/">Engineering</a>
 </div>
 
@@ -111,3 +188,21 @@ For supported product boundaries and protocol limitations, see [Known Limits](/r
 ## Claude and ChatGPT MCP tests complete
 
 Real OAuth connection and core command/file workflows were verified with both clients. Start with [client setup](/guides/mcp-clients), [20 MCP tools](/reference/mcp-tools), and the [file/Git/job lab](/use-cases/ai-server-control). [MCP compatibility](/reference/mcp-validation) explains supported clients and access requirements.
+
+
+## AI clients, service access and operations
+
+<CardGroup cols={2}>
+  <Card title="ChatGPT / Claude" icon="robot" href="/guides/mcp-clients">
+    Remote MCP and OAuth setup. Recorded connection and basic operations are distinguished from release acceptance.
+  </Card>
+  <Card title="Server operations lab" icon="terminal" href="/use-cases/ai-server-control">
+    Practice file, Git and job workflows with the required permissions.
+  </Card>
+</CardGroup>
+
+<AccordionGroup>
+  <Accordion title="Is this a VPN?">Link focuses on configured services and access paths, not joining entire networks.</Accordion>
+  <Accordion title="Does AI get full server access?">Authentication is separate from authorization. AI Access grants explicit targets and capabilities; operating-system permissions still apply.</Accordion>
+  <Accordion title="How is it deployed?">Run your own Server and an Agent where required. Follow the installation and workflow guides for configuration and verification.</Accordion>
+</AccordionGroup>

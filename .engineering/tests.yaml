@@ -42,3 +42,20 @@ scenarios:
       - English and Korean page navigation, command examples, linked topics, and images remain semantically paired
       - OCI installer sources are immutable; inbound policy and Agent/Server/OCI retirement safety contracts remain visible
     release_gate: true
+
+  - id: DOCS-SHOWCASE-001
+    name: Bilingual product showcase structure and animation accessibility
+    level: static
+    domains:
+      - core
+    triggers:
+      - pr
+      - preflight
+      - release
+      - affected
+    platforms:
+      - linux
+    command: "python3 tests/check_showcase.py"
+    invariants:
+      - Local assets and links resolve, bilingual interactive examples are present, and animations respect reduced motion
+    release_gate: true
