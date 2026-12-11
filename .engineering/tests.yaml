@@ -59,3 +59,20 @@ scenarios:
     invariants:
       - Local assets and links resolve, bilingual interactive examples are present, and animations respect reduced motion
     release_gate: true
+
+  - id: DOCS-PORTFOLIO-001
+    name: Bilingual four-layer product portfolio
+    level: static
+    domains:
+      - core
+    triggers:
+      - pr
+      - preflight
+      - affected
+      - release
+    platforms:
+      - linux
+    command: "python3 tests/check_portfolio.py"
+    invariants:
+      - Four independent product responsibilities, bilingual assets and family navigation remain consistent
+    release_gate: true
