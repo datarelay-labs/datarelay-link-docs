@@ -3,24 +3,101 @@ title: "DataRelay Link"
 description: "폐쇄망과 제한망에서 필요한 연결만 안전하게 중계하는 경량 연결 게이트웨이"
 ---
 
-<div className="dr-hero-kicker">DATARELAY · SECURE CONNECTIVITY</div>
-
-# DataRelay Link
-
-**네트워크 전체를 연결하지 않고 실제로 필요한 연결만 중계합니다.**
-
-DataRelay Link는 폐쇄망과 제한망을 위한 경량 CLI 중심 보안 연결 게이트웨이입니다.
-
-<div className="dr-hero-actions">
-  <a className="dr-button dr-button-primary" href="/ko/getting-started/quickstart">빠른 시작</a>
-  <a className="dr-button dr-button-secondary" href="/ko/getting-started/concepts">핵심 개념</a>
+<div className="dr-showcase">
+  <div className="dr-hero-kicker">DATARELAY LINK / 보안 연결</div>
+  <div className="dr-intro">전체 네트워크가 아닌 필요한 서비스만 연결하세요.</div>
+  <p className="dr-lede">필요한 내부 서비스만 공개하고, 외부 웹 접근을 통제하며, 인증된 AI에 명시적으로 허용된 호스트 작업 권한을 부여합니다. 자체 환경에 Gateway를 배포하는 제품입니다.</p>
+  <div className="dr-actions"><a className="dr-action dr-action-primary" href="/ko/getting-started/quickstart">시작하기</a><a className="dr-action" href="/ko/guides/mcp-clients">AI Client 연결</a></div>
+  <div className="dr-visual"><img src="/images/showcase/workflow-ko.svg" alt="제품의 주요 접근 경로 개념도" width="1000" height="404" /></div>
+  <p className="dr-caption">개념도 · 실제 제품 화면이나 실행 결과가 아닙니다. 애니메이션은 몇 초 후 멈춥니다.</p>
 </div>
+
+## Link 활용 사례를 직접 선택해 보세요
+
+탭을 선택하면 대표 요청, 접근 경로, 예상 결과를 확인할 수 있습니다.
+
+<div className="dr-showcase">
+<Tabs>
+<Tab title="원격 접속">
+  <div className="dr-session">
+    <div className="dr-session-label">사용 예시 · 시뮬레이션</div>
+    <div className="dr-request"><p>NAT 뒤 지점 서버의 SSH에 접속해줘.</p></div>
+    <div className="dr-preview">
+      <div className="dr-preview-bar"><span className="dr-window-dots">● ● ●</span><span>연결 경로</span><span className="dr-preview-tag">개념</span></div>
+      <div className="dr-preview-body">
+        <div className="dr-preview-main"><div className="dr-preview-line">운영자 → Link Server → Agent</div><div className="dr-preview-line dr-preview-secondary">SSH / 구성된 Listener</div></div>
+        <div className="dr-preview-meta"><span>Remote Service</span><strong>정책 확인</strong><span>WHITELIST: 일치 / 불일치</span></div>
+      </div>
+    </div>
+    <div className="dr-stage-grid">
+      <div className="dr-stage"><strong>01</strong><span>Managed Host 등록</span></div>
+      <div className="dr-stage"><strong>02</strong><span>Remote Service 공개</span></div>
+      <div className="dr-stage"><strong>03</strong><span>WHITELIST 구성 및 테스트</span></div>
+    </div>
+    <div className="dr-result"><p>예상 결과: 허용된 연결은 성공하고 미허용 출발지는 거절됩니다. Remote Access 기본값은 DENY가 아닙니다.</p></div>
+  </div>
+
+  [자세히 보기](/ko/use-cases/remote-ssh)
+</Tab>
+<Tab title="인터넷 접근">
+  <div className="dr-session">
+    <div className="dr-session-label">사용 예시 · 시뮬레이션</div>
+    <div className="dr-request"><p>제한망 Ubuntu에서 승인된 업데이트 사이트만 접근하게 해줘.</p></div>
+    <div className="dr-preview">
+      <div className="dr-preview-bar"><span className="dr-window-dots">● ● ●</span><span>Proxy 트래픽</span><span className="dr-preview-tag">개념</span></div>
+      <div className="dr-preview-body">
+        <div className="dr-preview-main"><div className="dr-preview-line">제한망 Host → HTTP(S) Proxy</div><div className="dr-preview-line dr-preview-secondary">승인된 업데이트 FQDN / Port</div></div>
+        <div className="dr-preview-meta"><span>목적지</span><strong>정책 확인</strong><span>Whitelist 전용 · Fail Closed</span></div>
+      </div>
+    </div>
+    <div className="dr-stage-grid">
+      <div className="dr-stage"><strong>01</strong><span>HTTP(S) Proxy 구성</span></div>
+      <div className="dr-stage"><strong>02</strong><span>필수 목적지 허용</span></div>
+      <div className="dr-stage"><strong>03</strong><span>허용 및 차단 트래픽 확인</span></div>
+    </div>
+    <div className="dr-result"><p>예상 결과: 승인 요청은 성공하고 미승인 요청은 차단됩니다.</p></div>
+  </div>
+
+  [자세히 보기](/ko/use-cases/ubuntu-updates)
+</Tab>
+<Tab title="AI 서버 운영">
+  <div className="dr-session">
+    <div className="dr-session-label">사용 예시 · 시뮬레이션</div>
+    <div className="dr-request"><p>서버 부하와 프로세스, 애플리케이션 로그를 점검해줘.</p></div>
+    <div className="dr-preview">
+      <div className="dr-preview-bar"><span className="dr-window-dots">● ● ●</span><span>MCP Session</span><span className="dr-preview-tag">개념</span></div>
+      <div className="dr-preview-body">
+        <div className="dr-preview-main"><div className="dr-preview-line">인증된 AI Identity</div><div className="dr-preview-line dr-preview-secondary">host-info · process-read · file-read</div></div>
+        <div className="dr-preview-meta"><span>읽기 전용 범위</span><strong>대상</strong><span>지정된 Managed Host + OS 계정</span></div>
+      </div>
+    </div>
+    <div className="dr-stage-grid">
+      <div className="dr-stage"><strong>01</strong><span>AI Identity 인증</span></div>
+      <div className="dr-stage"><strong>02</strong><span>대상 및 권한 확인</span></div>
+      <div className="dr-stage"><strong>03</strong><span>호스트 및 로그 정보 조회</span></div>
+    </div>
+    <div className="dr-result"><p>예상 결과: AI가 실제 관찰 정보를 설명합니다. 명령 실행과 파일 변경은 별도 권한과 OS 권한에 따릅니다.</p></div>
+  </div>
+
+  [자세히 보기](/ko/use-cases/ai-readonly)
+</Tab>
+</Tabs>
+</div>
+
+## 이렇게 사용합니다
+
+<Steps>
+<Step title="배포">Server 설치 후 Remote/AI 접근에 필요한 Host를 등록.</Step>
+<Step title="구성">접근 유형에 맞는 Service와 Policy를 구성.</Step>
+<Step title="검증">허용·차단 트래픽 확인 후 해당 Client 사용.</Step>
+</Steps>
 
 <div className="dr-family-strip" aria-label="DataRelay 제품군">
   <a href="https://datarelay.run/ko">DataRelay</a>
   <span className="dr-family-current">Link</span>
   <a href="https://control.datarelay.run/ko">Control</a>
   <a href="https://grant.datarelay.run/ko">Grant</a>
+  <a href="https://reach.datarelay.run/ko">Reach</a>
   <a href="https://engineering.datarelay.run/ko">Engineering</a>
 </div>
 
@@ -124,3 +201,21 @@ DataRelay Link는 명시적으로 구성한 서비스와 승인한 목적지에 
 ## Claude · ChatGPT MCP 테스트 완료
 
 실제 OAuth 연결, 명령·파일 작업을 두 클라이언트에서 확인했습니다. [연결 가이드](/ko/guides/mcp-clients), [20개 MCP 도구](/ko/reference/mcp-tools), [파일·Git·비동기 실습](/ko/use-cases/ai-server-control)에서 따라 해보세요. [MCP 호환성](/ko/reference/mcp-validation)에서 클라이언트 지원과 필요한 권한을 확인하세요.
+
+
+## AI 연결, 서비스 접근 및 운영
+
+<CardGroup cols={2}>
+  <Card title="ChatGPT / Claude" icon="robot" href="/ko/guides/mcp-clients">
+    원격 MCP 연결 및 OAuth 절차. 실제 연결·기본 작업 테스트와 릴리즈 인수 범위를 구분합니다.
+  </Card>
+  <Card title="서버 운영 실습" icon="terminal" href="/ko/use-cases/ai-server-control">
+    파일, Git 및 Job 운영 실습과 필요한 권한을 확인합니다.
+  </Card>
+</CardGroup>
+
+<AccordionGroup>
+  <Accordion title="VPN을 대체하나요?">전체 네트워크 연결이 아니라 구성한 서비스와 접근 경로에 집중합니다.</Accordion>
+  <Accordion title="AI에 모든 서버 권한을 주나요?">인증과 권한은 별개입니다. AI Access는 명시적으로 허용된 대상·작업 범위에 한정하며 OS 권한도 적용됩니다.</Accordion>
+  <Accordion title="어떻게 배포하나요?">자체 Server와 필요 시 Agent를 구성합니다. 설치·네트워크·정책 검증은 기존 시작하기 및 실습 문서를 따릅니다.</Accordion>
+</AccordionGroup>
