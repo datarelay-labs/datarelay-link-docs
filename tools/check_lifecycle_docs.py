@@ -16,7 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 REQUIRED = {
     "getting-started/server-installation": (
-        "SOURCE_SHA", "^[0-9a-f]{40}", "system diagnostics",
+        "SOURCE_SHA", "bootstrap-server-online.sh", "sha256sum --check", "system diagnostics",
+        "--upgrade --check --source", "--upgrade --source", "system backup",
+        "Agent Host re-enrollment: NOT REQUIRED", "Ctrl+C",
     ),
     "getting-started/oci-network-vm": (
         "Reserved Public", "WHITELIST", "6099", "7000",
@@ -52,7 +54,9 @@ REQUIRED = {
 # security boundaries and complete lifecycle objects in both locales.
 KO_REQUIRED = {
     "getting-started/server-installation": (
-        "SOURCE_SHA", "^[0-9a-f]{40}", "system diagnostics",
+        "SOURCE_SHA", "bootstrap-server-online.sh", "sha256sum --check", "system diagnostics",
+        "--upgrade --check --source", "--upgrade --source", "system backup",
+        "Agent Host re-enrollment: NOT REQUIRED", "Ctrl+C",
     ),
     "getting-started/oci-network-vm": ("Reserved Public", "WHITELIST", "6099", "7000"),
     "guides/remote-access": ("ALLOW ALL", "WHITELIST", "test remote-access", "nonmatching-source-object"),
@@ -92,8 +96,14 @@ def check(root: Path) -> list[str]:
             if path == "getting-started/server-installation":
                 if re.search(r"raw\.githubusercontent\.com/[^ \n]+/main/dist/bootstrap-server\.sh", data):
                     errors.append(f"{lang}: mutable main server bootstrap URL")
-                if "sudo bash ./bootstrap-server.sh" not in data:
-                    errors.append(f"{lang}: missing Server install invocation")
+                if not re.search(r'SOURCE_SHA="[0-9a-f]{40}"', data):
+                    errors.append(f"{lang}: missing pinned Server source SHA")
+                if "REPLACE_WITH_APPROVED_40_CHARACTER_COMMIT_SHA" in data:
+                    errors.append(f"{lang}: non-runnable SHA placeholder")
+                if "sudo test -e /etc/drlink/config.json" not in data:
+                    errors.append(f"{lang}: missing existing-Server install guard")
+                if 'bash ./bootstrap-server-online.sh "$SOURCE_SHA"' not in data:
+                    errors.append(f"{lang}: missing verified online Server install invocation")
     for page in root.rglob("*.mdx"):
         data = page.read_text(encoding="utf-8")
         if re.search(
