@@ -105,8 +105,21 @@ for page in root.rglob('*.mdx'):
     for forbidden in ('operator-native-mcp-', '/path/to/verified-source', '--exec-user', '--allowed-root', 'PR #224', '개발 대상', 'development target'):
         if forbidden in text:
             errors.append('Engineering rollout detail in product manual '+str(page)+': '+forbidden)
-    if re.search(r'\b[0-9a-f]{40}\b', text):
-        errors.append('Commit SHA in product manual '+str(page))
+    commit_refs = set(re.findall(r'\b[0-9a-f]{40}\b', text))
+    if commit_refs:
+        # Only the bilingual installer may publish an immutable source ref.
+        # The pinned commands and public release tag must name the same candidate.
+        rel = page.relative_to(root).as_posix()
+        source_pins = re.findall(r'^\s*SOURCE_SHA="([0-9a-f]{40})"\s*$', text, re.M)
+        allowed = (
+            rel in {'getting-started/server-installation.mdx', 'ko/getting-started/server-installation.mdx'}
+            and len(source_pins) == 2
+            and len(commit_refs) == 1
+            and set(source_pins) == commit_refs
+            and re.search(r'https://github\.com/datarelay-labs/datarelay-link/releases/tag/public-preview-\d+\.\d+\.\d+-' + source_pins[0][:8] + r'\)', text)
+        )
+        if not allowed:
+            errors.append('Unqualified commit SHA in product manual '+str(page))
 
 # Policy regression: the three planes have different no-policy/disable semantics.
 for lang in ['guides/internet-access.mdx','ko/guides/internet-access.mdx']:

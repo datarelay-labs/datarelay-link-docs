@@ -14,20 +14,59 @@ description: "Server 설치와 설치 후 확인, 다음 연결 설정."
 - [방화벽·NAT](/ko/deployment/modes)에 설명된 통신 경로
 - MCP를 사용한다면 공개 DNS 이름과 HTTPS 인증서, single443 배포 모드
 
-## 1. Server 설치 프로그램 실행
+## 1. 작업 유형 선택
 
-**승인된 불변 소스 커밋 SHA** 또는 검증된 릴리스 아티팩트만 사용하세요. 변경되는 `main`·검증되지 않은 `latest`에서 설치하지 마세요. 아래 자리표시자를 실제 승인 SHA로 교체하고, 제공된 해시가 있다면 배포물도 검증하세요.
+<Note>**현재 Public Preview: 2.4.0 — 2026년 12월 14일.** [릴리스 노트 및 검증된 배포 파일](https://github.com/datarelay-labs/datarelay-link/releases/tag/public-preview-2.4.0-e4a83c56). 명시적으로 선택하는 development 채널 Preview이며 RC 또는 Stable 정식 릴리스가 아닙니다. 고정 릴리스/소스 ref는 `e4a83c56263b3c21e3a8c51d84b9f618ea088e94`입니다. 변경되는 `main`이나 검증되지 않은 `latest`에서 설치하지 마세요.</Note>
+
+### 신규 Server 전용 — 온라인 설치
+
+<Warning>이미 DataRelay Link를 운영 중이라면 이 명령을 실행하지 말고 아래 기존 Server 업그레이드를 사용하세요. 삭제·초기화·Host 재등록은 필요하지 않습니다.</Warning>
+
+지원되는 신규 Linux Server에서 실행합니다. SHA 자리표시자를 변경할 필요가 없습니다. 작은 온라인 설치 스크립트를 내려받아 고정 SHA256을 대조한 뒤 실행하며, 설치 프로그램은 다운로드한 구성요소와 복원된 번들을 검증합니다.
 
 ~~~bash
-# 릴리스 담당자로부터 승인된 불변 40자리 Git 커밋 SHA를 확인하세요.
-SOURCE_SHA="REPLACE_WITH_APPROVED_40_CHARACTER_COMMIT_SHA"
-printf '%s' "$SOURCE_SHA" | grep -Eq '^[0-9a-f]{40}$' || { echo "Invalid SHA"; exit 1; }
-curl -fsSL "https://raw.githubusercontent.com/datarelay-labs/datarelay-link/$SOURCE_SHA/dist/bootstrap-server.sh" -o bootstrap-server.sh
-sha256sum bootstrap-server.sh  # 별도로 승인된 배포물 해시가 있다면 대조하세요.
-sudo bash ./bootstrap-server.sh
+(
+  set -e
+  sudo -v
+  if sudo test -e /etc/drlink/config.json ||
+     sudo test -e /etc/frp-auto-deploy/config.json ||
+     sudo test -e /var/lib/drlink/drlink.db; then
+    echo "Existing installation detected. Use the upgrade instructions."
+    exit 1
+  fi
+  SOURCE_SHA="e4a83c56263b3c21e3a8c51d84b9f618ea088e94"
+  curl -fsSL --connect-timeout 10 --max-time 60 "https://raw.githubusercontent.com/datarelay-labs/datarelay-link/$SOURCE_SHA/dist/bootstrap-server-online.sh" -o bootstrap-server-online.sh
+  printf '%s  %s\n' '4a4cba5da18d0d248f682e10c3941dec8d6ece5439c7cfd28b738a66b7e2d5f4' bootstrap-server-online.sh | sha256sum --check
+  sudo env FRP_RELEASE_CHANNEL=development FRP_EXPECTED_SOURCE_REF="$SOURCE_SHA" FRP_EXPECTED_SOURCE_HEAD="$SOURCE_SHA" bash ./bootstrap-server-online.sh "$SOURCE_SHA"
+)
 ~~~
 
-설치 안내에 따라 외부 주소와 배포 모드를 선택합니다. Claude·ChatGPT 원격 MCP를 사용할 경우 **single443**를 선택하고 [MCP 연결 가이드](/ko/guides/mcp-clients)에서 공개 HTTPS와 OAuth를 설정합니다.
+신규 설치에서만 초기 설정(표시용 내부 IP, 공개 주소, 배포 모드)을 입력합니다. 원격 MCP를 사용하려면 **single443**를 선택하고 공개 HTTPS 및 OAuth를 설정합니다. [MCP 연결](/ko/guides/mcp-clients)을 참조하세요. 외부 방화벽 또는 DNS 설정은 자동으로 변경하지 않습니다.
+
+### 기존 Server — 상태 보존 업그레이드
+
+기존 **development 채널** Server는 12월 14일 후보에서 검증한 명시적 업그레이드 경로를 사용합니다. Stable 채널을 임의로 development로 전환하지 않습니다. Git이 없다면 설치하고, 소스 체크아웃과 보호된 백업에 필요한 디스크 여유 공간을 확보하세요.
+
+Server의 동일한 셸 세션에서 아래 명령을 실행합니다.
+
+~~~bash
+SOURCE_SHA="e4a83c56263b3c21e3a8c51d84b9f618ea088e94"
+SRC=$(mktemp -d /tmp/drlink-upgrade.XXXXXX)
+sudo drlink system backup &&
+sudo git -C "$SRC" init -q &&
+sudo git -C "$SRC" fetch --depth=1 https://github.com/datarelay-labs/datarelay-link.git "$SOURCE_SHA" &&
+sudo git -C "$SRC" checkout --detach "$SOURCE_SHA" &&
+test "$(sudo git -C "$SRC" rev-parse HEAD)" = "$SOURCE_SHA" &&
+sudo bash "$SRC/install-server.sh" --upgrade --check --source "$SRC"
+~~~
+
+사전 검증이 성공하고 대상 ref가 맞으며 `Update : available`, `State mutation : NO`가 확인된 경우에만 진행합니다. 이미 최신이라면 재설치하지 않습니다. 실패하면 중단하여 원인을 조사하세요. 이어서 같은 셸에서 실행합니다.
+
+~~~bash
+sudo bash "$SRC/install-server.sh" --upgrade --source "$SRC"
+~~~
+
+정상 완료 시 `Server project update completed successfully`, `Server state : preserved`, `Agent Host re-enrollment: NOT REQUIRED`가 표시됩니다. 기존 IP/FQDN, Host identity, Remote Service, 포트 예약, AI Access, OAuth, CA 및 정책 상태가 유지되어야 합니다. 초기 Server Setup이나 IP 입력 프롬프트가 나타나면 Ctrl+C로 중단하세요. 신규 설치 절차를 계속하지 마세요. [업데이트](/ko/operations/updates)와 [백업 및 복원](/ko/operations/backup-restore)을 참고하세요.
 
 ## 2. 설치 결과 확인
 
@@ -37,7 +76,7 @@ sudo drlink show status
 sudo drlink system diagnostics
 ~~~
 
-역할이 **DRLink Server**인지, **실제 설치 소스/버전**과 서비스 상태가 정상인지 확인합니다. 설치 명령 종료만으로 정식 릴리스 검증이 완료된 것은 아닙니다. 문제가 있으면 진단 결과와 [문제 해결](/ko/operations/troubleshooting)을 확인하세요.
+역할이 **DRLink Server**인지, **실제 설치 소스/버전**과 서비스 상태가 정상인지 확인합니다. 이 Preview의 신규 Bootstrap은 포함된 content HEAD `6d14d79`를, 고정 소스 업그레이드는 `e4a83c56`를 표시할 수 있습니다. 릴리스 ref와 설치 출처를 함께 확인하세요. 설치 명령 종료만으로 정식 릴리스 검증이 완료된 것은 아닙니다. 문제가 있으면 진단 결과와 [문제 해결](/ko/operations/troubleshooting)을 확인하세요.
 
 ## 3. 필요한 연결 설정
 

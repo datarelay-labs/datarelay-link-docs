@@ -10,6 +10,10 @@ Inspect the installed product version, channel, Relay Engine version and role wi
 
 The DataRelay Link product version and bundled Relay Engine version are separate.
 
+## Existing Server: Public Preview update
+
+The current [2.4.0 Public Preview](https://github.com/datarelay-labs/datarelay-link/releases/tag/public-preview-2.4.0-e4a83c56) is not Stable. For an existing development-channel Server, follow the [exact-source upgrade procedure](/getting-started/server-installation): take a backup, fetch the pinned SHA, run `--upgrade --check --source`, then `--upgrade --source` only if the check passes. Do not run the new-install bootstrap on an existing Server. An initial IP prompt is not an upgrade; stop with Ctrl+C. Do not change the installed release channel implicitly.
+
 ## Server
 
 ```text

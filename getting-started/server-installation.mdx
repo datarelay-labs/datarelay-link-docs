@@ -14,20 +14,59 @@ description: "Install the Server, verify health and configure the next connectio
 - The paths described in [firewall/NAT requirements](/deployment/modes).
 - For remote MCP, public DNS and HTTPS plus single443 deployment.
 
-## 1. Run the Server installer
+## 1. Choose the correct operation
 
-Use an **operator-approved immutable commit** or qualified release artifact, never a mutable `main` or unqualified `latest` installer. Replace the SHA placeholder with the approved 40-character commit. Do not execute the example unchanged:
+<Note>**Current Public Preview: 2.4.0 — December 14, 2026.** [Release notes and verified assets](https://github.com/datarelay-labs/datarelay-link/releases/tag/public-preview-2.4.0-e4a83c56). This is an opt-in development-channel preview, not an RC or Stable release. The immutable release/source ref is `e4a83c56263b3c21e3a8c51d84b9f618ea088e94`. Do not install from mutable `main` or an unqualified `latest`.</Note>
+
+### New Server only — online installation
+
+<Warning>Already running DataRelay Link? Skip this command and use the existing-Server upgrade below. Do not uninstall, reset, or re-enroll your Hosts.</Warning>
+
+Run the following on a new supported Linux Server. No SHA placeholder needs editing. The small online entry script is downloaded and checked against its pinned SHA256 before execution; the installer verifies the downloaded components and reconstructed bundle.
 
 ~~~bash
-# Obtain the operator-approved immutable 40-character Git commit SHA.
-SOURCE_SHA="REPLACE_WITH_APPROVED_40_CHARACTER_COMMIT_SHA"
-printf '%s' "$SOURCE_SHA" | grep -Eq '^[0-9a-f]{40}$' || { echo "Invalid SHA"; exit 1; }
-curl -fsSL "https://raw.githubusercontent.com/datarelay-labs/datarelay-link/$SOURCE_SHA/dist/bootstrap-server.sh" -o bootstrap-server.sh
-sha256sum bootstrap-server.sh  # Compare with an independently approved artifact digest, if supplied.
-sudo bash ./bootstrap-server.sh
+(
+  set -e
+  sudo -v
+  if sudo test -e /etc/drlink/config.json ||
+     sudo test -e /etc/frp-auto-deploy/config.json ||
+     sudo test -e /var/lib/drlink/drlink.db; then
+    echo "Existing installation detected. Use the upgrade instructions."
+    exit 1
+  fi
+  SOURCE_SHA="e4a83c56263b3c21e3a8c51d84b9f618ea088e94"
+  curl -fsSL --connect-timeout 10 --max-time 60 "https://raw.githubusercontent.com/datarelay-labs/datarelay-link/$SOURCE_SHA/dist/bootstrap-server-online.sh" -o bootstrap-server-online.sh
+  printf '%s  %s\n' '4a4cba5da18d0d248f682e10c3941dec8d6ece5439c7cfd28b738a66b7e2d5f4' bootstrap-server-online.sh | sha256sum --check
+  sudo env FRP_RELEASE_CHANNEL=development FRP_EXPECTED_SOURCE_REF="$SOURCE_SHA" FRP_EXPECTED_SOURCE_HEAD="$SOURCE_SHA" bash ./bootstrap-server-online.sh "$SOURCE_SHA"
+)
 ~~~
 
-Follow the prompts for the external address and deployment mode. Select **single443** for Claude/ChatGPT remote MCP, then configure public HTTPS and OAuth in the [MCP connection guide](/guides/mcp-clients).
+Only a new installation requires the setup prompts (internal IP for display, public address and deployment mode). Choose **single443** for remote MCP with public HTTPS and OAuth; see [MCP connection](/guides/mcp-clients). The installer does not change external firewall or DNS configuration.
+
+### Existing Server — state-preserving upgrade
+
+For an existing **development-channel** Server, use the explicit upgrade path tested on the December 14 candidate. A Stable-channel installation must not be silently switched to development. Install Git if it is not available; ensure enough free disk space for the source checkout and a protected backup.
+
+Run the following on the Server in one shell session:
+
+~~~bash
+SOURCE_SHA="e4a83c56263b3c21e3a8c51d84b9f618ea088e94"
+SRC=$(mktemp -d /tmp/drlink-upgrade.XXXXXX)
+sudo drlink system backup &&
+sudo git -C "$SRC" init -q &&
+sudo git -C "$SRC" fetch --depth=1 https://github.com/datarelay-labs/datarelay-link.git "$SOURCE_SHA" &&
+sudo git -C "$SRC" checkout --detach "$SOURCE_SHA" &&
+test "$(sudo git -C "$SRC" rev-parse HEAD)" = "$SOURCE_SHA" &&
+sudo bash "$SRC/install-server.sh" --upgrade --check --source "$SRC"
+~~~
+
+Continue only if the check succeeds and reports the intended target ref, `Update : available` and `State mutation : NO`. If already up to date, do not reinstall. If the check fails, stop and investigate. Then, in the same shell:
+
+~~~bash
+sudo bash "$SRC/install-server.sh" --upgrade --source "$SRC"
+~~~
+
+Successful completion reports `Server project update completed successfully`, `Server state : preserved` and `Agent Host re-enrollment: NOT REQUIRED`. Existing IP/FQDN, Host identities, Remote Services, port reservations, AI Access, OAuth, CA and policy state must remain intact. If an initial Server Setup or IP prompt appears, stop with Ctrl+C; do not continue the new-install flow. See [Updates](/operations/updates) and [Backup and restore](/operations/backup-restore).
 
 ## 2. Verify installation
 
@@ -37,7 +76,7 @@ sudo drlink show status
 sudo drlink system diagnostics
 ~~~
 
-Confirm role **DRLink Server**, the installed **source/version identity**, and healthy services. Installer exit alone does not prove that a release is stable. Resolve diagnostic errors using [troubleshooting](/troubleshooting/overview).
+Confirm role **DRLink Server**, the installed **source/version identity**, and healthy services. This Preview's fresh bootstrap may report embedded content HEAD `6d14d79`; the exact-source upgrade reports `e4a83c56`. Check the release ref and installed provenance together. Installer exit alone does not prove that a release is stable. Resolve diagnostic errors using [troubleshooting](/troubleshooting/overview).
 
 ## 3. Configure the connection you need
 
